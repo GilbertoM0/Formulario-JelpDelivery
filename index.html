@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4b4ff0">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<title>Jelp Delivery | Formulario</title>
+<style>
+  :root{
+    --blue-deep:#2b2fd8;
+    --blue:#4b4ff0;
+    --blue-light:#6c6ffb;
+    --purple:#8b5cf6;
+    --ink:#161a3a;
+    --card-bg: rgba(255,255,255,0.86);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    font-family:'Poppins','Segoe UI',Arial,sans-serif;
+    overflow-x:hidden;
+  }
+
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.18), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,0.12), transparent 45%),
+      linear-gradient(135deg, var(--blue-deep) 0%, var(--blue) 45%, var(--purple) 100%);
+    padding:40px 20px;
+    padding-top:max(40px, env(safe-area-inset-top));
+    padding-bottom:max(40px, env(safe-area-inset-bottom));
+    padding-left:max(20px, env(safe-area-inset-left));
+    padding-right:max(20px, env(safe-area-inset-right));
+  }
+
+  /* subtle animated background dots/circuit feel */
+  .bg-pattern{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      radial-gradient(rgba(255,255,255,0.15) 1.5px, transparent 1.5px);
+    background-size:34px 34px;
+    opacity:0.5;
+    animation: drift 40s linear infinite;
+  }
+
+  @keyframes drift{
+    0%{ background-position: 0 0; }
+    100%{ background-position: 400px 400px; }
+  }
+
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(70px);
+    opacity:0.55;
+    z-index:0;
+    pointer-events:none;
+  }
+  .blob1{ width:420px;height:420px; background:#7b7fff; top:-120px; left:-120px; }
+  .blob2{ width:380px;height:380px; background:#a78bfa; bottom:-140px; right:-100px; }
+  .blob3{ width:300px;height:300px; background:#4f8dfd; bottom:10%; left:5%; }
+
+  /* decorative floating images around the form */
+  .deco{
+    position:fixed;
+    border-radius:16px;
+    box-shadow: 0 20px 45px rgba(10,12,60,0.35);
+    object-fit:cover;
+    z-index:1;
+    opacity:0.95;
+    transition: transform .4s ease;
+  }
+  .deco:hover{ rotate:0deg !important; scale:1.04 !important; }
+
+  /* sizes scale with the viewport so the frame stays proportional on large screens.
+     rotation uses the `rotate` property and the float animation uses `translate`,
+     so the two never fight each other */
+  .deco-1{ width:clamp(200px, 15vw, 440px); top:4%; left:3%; rotate:-9deg; animation: float-a 6s ease-in-out infinite; }
+  .deco-2{ width:clamp(200px, 14vw, 420px); top:6%; right:3%; rotate:8deg; animation: float-b 7s ease-in-out 1s infinite; }
+  .deco-3{ width:clamp(200px, 14vw, 420px); bottom:5%; left:4%; rotate:7deg; animation: float-b 6.5s ease-in-out 0.5s infinite; }
+  .deco-4{ width:clamp(200px, 15vw, 440px); bottom:4%; right:4%; rotate:-7deg; animation: float-a 7.5s ease-in-out 1.5s infinite; }
+  .deco-5{ width:clamp(170px, 12vw, 360px); top:42%; left:0.5%; rotate:-4deg; opacity:0.85; animation: float-mid 5.5s ease-in-out infinite; }
+
+  @keyframes float-a{
+    0%,100%{ translate:0 0; }
+    50%{ translate:0 -16px; }
+  }
+  @keyframes float-b{
+    0%,100%{ translate:0 0; }
+    50%{ translate:0 14px; }
+  }
+  @keyframes float-mid{
+    0%,100%{ translate:0 -50%; }
+    50%{ translate:0 calc(-50% - 14px); }
+  }
+
+  /* hide the frame where it would overlap the form card */
+  @media (max-width: 1280px){
+    .deco{ display:none; }
+  }
+
+  /* on phones, swap the full decorative frame for two small floating
+     images, shown in the flow right above/below the card so they're
+     always fully visible instead of clipped off-canvas */
+  .peek{
+    display:none;
+    border-radius:14px;
+    box-shadow: 0 12px 26px rgba(10,12,60,0.35);
+    object-fit:cover;
+  }
+  @media (max-width: 860px){
+    .peek{
+      display:block;
+      width:min(260px, 62vw);
+      height:calc(min(260px, 62vw) * 0.5625);
+    }
+    .peek-top{ margin-bottom:20px; animation: float-top 3.6s ease-in-out infinite; }
+    .peek-bottom{ margin-top:20px; animation: float-bottom 4s ease-in-out infinite; }
+  }
+
+  @keyframes float-top{
+    0%,100%{ transform:translateY(0) rotate(-16deg); }
+    50%{ transform:translateY(-12px) rotate(-12deg); }
+  }
+  @keyframes float-bottom{
+    0%,100%{ transform:translateY(0) rotate(16deg); }
+    50%{ transform:translateY(12px) rotate(12deg); }
+  }
+
+  /* main card */
+  .card{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:760px;
+    background:var(--card-bg);
+    border-radius:28px;
+    padding:34px 30px 10px;
+    box-shadow: 0 30px 80px rgba(10,12,60,0.45), 0 0 0 1px rgba(255,255,255,0.4) inset;
+    backdrop-filter: blur(6px);
+    text-align:center;
+    animation: rise .8s ease both;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(26px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+
+  .brand-dot{
+    width:12px;height:12px;border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+  }
+
+  .brand h1{
+    font-size:1.5rem;
+    margin:0;
+    color:var(--ink);
+    letter-spacing:.3px;
+  }
+
+  .brand h1 span{ color:var(--blue); }
+
+  .subtitle{
+    color:#4a4f72;
+    font-size:0.98rem;
+    margin:4px 0 22px;
+  }
+
+  .contact-line{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:0.88rem;
+    color:#55588a;
+    margin-bottom:18px;
+  }
+
+  .contact-line a{
+    color:var(--blue);
+    text-decoration:none;
+    font-weight:600;
+  }
+
+  .cta-wrap{
+    width:100%;
+    border-radius:18px;
+    background:linear-gradient(160deg, #f3f3ff 0%, #eceaff 100%);
+    box-shadow: 0 8px 30px rgba(43,47,216,0.15);
+    border:1px solid rgba(80,90,230,0.15);
+    padding:46px 28px;
+  }
+
+  .cta-icon{
+    width:66px;height:66px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 24px rgba(75,79,240,0.35);
+  }
+  .cta-icon svg{ width:30px;height:30px; }
+
+  .cta-wrap h2{
+    margin:0 0 8px;
+    font-size:1.25rem;
+    color:var(--ink);
+  }
+
+  .cta-wrap p{
+    margin:0 0 26px;
+    color:#55588a;
+    font-size:0.95rem;
+    max-width:460px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .cta-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 36px;
+    border-radius:50px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    color:#fff;
+    font-weight:600;
+    font-size:1rem;
+    text-decoration:none;
+    box-shadow:0 14px 30px rgba(75,79,240,0.4);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .cta-btn:hover{
+    transform: translateY(-3px) scale(1.03);
+    box-shadow:0 18px 38px rgba(75,79,240,0.5);
+  }
+
+  .cta-btn:active{
+    transform: scale(0.97);
+    box-shadow:0 8px 18px rgba(75,79,240,0.4);
+  }
+
+  .cta-btn svg{ width:18px;height:18px; }
+
+  .cta-note{
+    margin-top:18px;
+    font-size:0.8rem;
+    color:#8184ab;
+  }
+
+  .footer-note{
+    margin:16px 0 4px;
+    font-size:0.78rem;
+    color:#7678a0;
+  }
+
+  @media (max-width:520px){
+    body{ padding:24px 14px; padding-top:max(24px, env(safe-area-inset-top)); padding-bottom:max(24px, env(safe-area-inset-bottom)); }
+    .card{ padding:22px 16px 8px; border-radius:20px; }
+    .brand h1{ font-size:1.15rem; }
+    .subtitle{ font-size:0.88rem; }
+    .contact-line{ font-size:0.82rem; flex-wrap:wrap; }
+    .cta-wrap{ padding:30px 16px; }
+    .cta-wrap h2{ font-size:1.1rem; }
+    .cta-wrap p{ font-size:0.88rem; }
+    .cta-btn{ width:100%; justify-content:center; padding:15px 20px; font-size:0.95rem; }
+  }
+
+  @media (max-width:360px){
+    .brand h1{ font-size:1.02rem; }
+    .cta-wrap{ padding:26px 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="bg-pattern"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <img src="img/img1.webp" alt="Jelp Delivery" class="deco deco-1">
+  <img src="img/img2.webp" alt="Jelp Delivery" class="deco deco-2">
+  <img src="img/img4.webp" alt="Jelp Delivery" class="deco deco-3">
+  <img src="img/img5.webp" alt="Jelp Delivery" class="deco deco-4">
+  <img src="img/img3.webp" alt="Jelp Delivery" class="deco deco-5">
+
+  <img src="img/img2.webp" alt="Jelp Delivery" class="peek peek-top">
+
+  <main class="card" id="card">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>Jelp<span>.delivery</span></h1>
+    </div>
+    <p class="subtitle">Forma parte de Jelp Delivery | Empleo y Residencias Profesionales</p>
+    <div class="contact-line">
+      ✉️ <a href="mailto:soporte@jelp.delivery">soporte@jelp.delivery</a>
+    </div>
+
+    <div class="cta-wrap">
+      <div class="cta-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 15h6"></path><path d="M9 11h2"></path></svg>
+      </div>
+      <h2>Postúlate con nosotros</h2>
+      <a class="cta-btn" href="https://forms.gle/71dDPvw3StAwfwqS7" target="_blank" rel="noopener">
+        Abrir formulario
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+      </a>
+    </div>
+
+    <p class="footer-note">© 2026 Jelp Delivery · Todos los derechos reservados</p>
+  </main>
+
+  <img src="img/img5.webp" alt="Jelp Delivery" class="peek peek-bottom">
+
+<script>
+  // Suave efecto parallax de las imágenes decorativas al mover el mouse
+  const decos = document.querySelectorAll('.deco');
+  document.addEventListener('mousemove', (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5);
+    const y = (e.clientY / window.innerHeight - 0.5);
+    decos.forEach((el, i) => {
+      const depth = (i + 1) * 6;
+      el.style.setProperty('--tx', `${x * depth}px`);
+      el.style.setProperty('--ty', `${y * depth}px`);
+      el.style.transform = `translate(${x * depth}px, ${y * depth}px) ` + (el.classList.contains('deco-5') ? 'translateY(-50%)' : '');
+    });
+  });
+
+</script>
+
+</body>
+</html>
